@@ -32,10 +32,22 @@ def bots(): return read(BOTS,[])
 def save_accounts(x): write(ACCOUNTS,x)
 def save_bots(x): write(BOTS,x)
 def init_admin():
+    # Owner credentials are configured in Render Environment Variables.
+    # The defaults below are used only if those variables are not set.
+    username=os.getenv("ADMIN_USERNAME", "HUKUM").strip()
+    password=os.getenv("ADMIN_PASSWORD", "HUKUM1433")
     a=accounts()
-    if not a:
-        a=[{"id":"owner","username":os.getenv("ADMIN_USERNAME","admin"),"password":generate_password_hash(os.getenv("ADMIN_PASSWORD","ChangeMe123!")),"role":"ADMIN","status":"active","bot_limit":100,"announcement":True,"parent":None}]
-        save_accounts(a)
+    owner=next((x for x in a if x.get("id")=="owner"), None)
+    if owner is None:
+        owner={"id":"owner","role":"ADMIN","status":"active","bot_limit":100,"announcement":True,"parent":None}
+        a.append(owner)
+    owner["username"]=username
+    owner["password"]=generate_password_hash(password)
+    owner["role"]="ADMIN"
+    owner["status"]="active"
+    owner["bot_limit"]=100
+    owner["announcement"]=True
+    save_accounts(a)
 init_admin()
 def csrf():
     if "csrf" not in session: session["csrf"]=secrets.token_urlsafe(24)
